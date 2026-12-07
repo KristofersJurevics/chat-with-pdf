@@ -37,6 +37,16 @@ HTML_PAGE = """<!doctype html>
   </div>
 <script>
 let docId = "";
+function escapeHtml(text) {
+  const entities = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+  return String(text).replace(/[&<>"']/g, char => entities[char]);
+}
+function highlightExcerpt(excerpt, question) {
+  const terms = new Set(question.toLowerCase().match(/[a-z0-9_]{2,}/g) || []);
+  return String(excerpt).split(/([A-Za-z0-9_]+)/).map(part =>
+    terms.has(part.toLowerCase()) ? `<mark>${escapeHtml(part)}</mark>` : escapeHtml(part)
+  ).join("");
+}
 async function upload() {
   const f = document.getElementById("file").files[0];
   if (!f) return;
@@ -58,8 +68,8 @@ async function ask() {
   });
   const data = await res.json();
   if (!res.ok) { document.getElementById("answer").textContent = data.detail || "Error"; return; }
-  const cites = data.citations.map(c => `<div class="cite"><strong>Page ${c.page}</strong> (score ${c.score}): ${c.excerpt}...</div>`).join("");
-  document.getElementById("answer").innerHTML = `<p><strong>Answer (${data.provider}):</strong> ${data.answer}</p>${cites}`;
+  const cites = data.citations.map(c => `<div class="cite"><strong>Page ${escapeHtml(c.page)}</strong> (score ${escapeHtml(c.score)}): ${highlightExcerpt(c.excerpt, question)}...</div>`).join("");
+  document.getElementById("answer").innerHTML = `<p><strong>Answer (${escapeHtml(data.provider)}):</strong> ${escapeHtml(data.answer)}</p>${cites}`;
 }
 </script>
 </body>

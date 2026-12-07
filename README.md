@@ -45,13 +45,15 @@ Or launch the web UI:
 chat-with-pdf --serve --port 8000
 ```
 
-Open `http://127.0.0.1:8000` in your browser, upload a PDF, and ask questions. To enable an LLM, copy `.env.example` to `.env` and set `MODEL_PROVIDER=gemini` (or `openai`) with your API key.
+Open `http://127.0.0.1:8000` in your browser, upload a PDF, and ask questions. Matching words in citation excerpts are highlighted case-insensitively, using the offline retriever's ASCII word characters (letters, digits and underscores), without stemming. To enable an LLM, copy `.env.example` to `.env` and set `MODEL_PROVIDER=gemini` (or `openai`) with your API key.
 
 ## Running tests
 
 ```bash
 pytest -q
 ```
+
+The UI JavaScript tests also run when Node.js is installed; otherwise pytest skips them.
 
 ## Contributing
 
